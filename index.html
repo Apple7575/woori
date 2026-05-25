@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>우리이해 AI — 데모</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --b950:#001845; --b900:#003087; --b700:#1565C0;
+  --b500:#1E88E5; --b300:#64B5F6; --b100:#E3F2FD; --b50:#EEF4FF;
+  --red:#E53935; --ora:#FB8C00; --yel:#F9A825;
+  --grn:#43A047; --ogrn:#E8F5E9; --pur:#6A1B9A;
+  --t900:#0D1B3E; --t700:#263238; --t500:#546E7A; --t300:#90A4AE;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{
+  width:1280px;height:720px;overflow:hidden;
+  font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif;
+  user-select:none;cursor:pointer;
+}
+
+/* ── SCENES ── */
+.scene{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .7s ease;}
+.scene.active{opacity:1;pointer-events:all;}
+
+/* ── INTRO ── */
+#s-intro{
+  background:linear-gradient(135deg,var(--b950) 0%,var(--b900) 45%,var(--b700) 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#fff;gap:14px;
+}
+.i-badge{
+  font-size:12px;font-weight:500;letter-spacing:1px;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+  padding:6px 18px;border-radius:20px;
+}
+.i-logo{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:500;opacity:.8;}
+.i-logo-ic{
+  width:30px;height:30px;border-radius:50%;background:#fff;color:var(--b900);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;
+}
+.i-title{font-size:82px;font-weight:900;letter-spacing:-3px;line-height:1;}
+.i-title span{color:var(--b300);}
+.i-slogan{font-size:21px;font-weight:300;opacity:.85;margin-top:2px;}
+.i-features{display:flex;gap:0;margin-top:14px;opacity:.55;font-size:13px;}
+.i-sep{width:4px;height:4px;border-radius:50%;background:var(--b300);margin:0 12px;align-self:center;}
+.i-hint{position:absolute;bottom:24px;font-size:11px;opacity:.4;letter-spacing:1px;}
+
+/* ── DEMO ── */
+#s-demo{display:flex;}
+
+/* LEFT PANEL */
+.lp{
+  width:305px;flex-shrink:0;
+  background:linear-gradient(175deg,var(--b950) 0%,var(--b900) 100%);
+  color:#fff;padding:30px 24px;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.lp-bank{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;opacity:.8;}
+.lp-bank-ic{
+  width:25px;height:25px;border-radius:50%;background:#fff;color:var(--b900);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:10px;
+}
+.lp-mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:14px 0;}
+.lp-num{font-size:10px;font-weight:700;letter-spacing:2px;opacity:.45;margin-bottom:10px;}
+.lp-ttl{font-size:25px;font-weight:700;line-height:1.38;margin-bottom:13px;}
+.lp-ttl .acc{color:var(--b300);}
+.lp-desc{font-size:12.5px;font-weight:300;line-height:1.9;opacity:.68;}
+.lp-dots{display:flex;gap:6px;align-items:center;}
+.dp{height:8px;border-radius:4px;background:rgba(255,255,255,.22);transition:all .35s ease;width:8px;}
+.dp.on{background:#fff;width:22px;}
+
+/* RIGHT PANEL */
+.rp{
+  flex:1;background:var(--b50);
+  display:flex;align-items:center;justify-content:center;
+  padding:18px;position:relative;overflow:hidden;
+}
+.rp::after{
+  content:'';position:absolute;
+  width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(21,101,192,.09) 0%,transparent 70%);
+  right:-70px;bottom:-70px;pointer-events:none;
+}
+
+/* TABLET */
+.tablet{
+  width:460px;height:648px;background:#fff;border-radius:26px;
+  box-shadow:0 22px 65px rgba(0,48,135,.17),0 0 0 1px rgba(0,0,0,.07);
+  display:flex;flex-direction:column;position:relative;overflow:hidden;z-index:1;
+}
+
+/* TABLET HEADER */
+.t-hdr{
+  background:linear-gradient(135deg,var(--b900),var(--b700));
+  padding:12px 16px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;color:#fff;
+}
+.t-hdr-ttl{font-size:14px;font-weight:700;}
+.t-hdr-r{display:flex;align-items:center;gap:8px;}
+.live-badge{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;letter-spacing:.5px;
+}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#69FF7D;animation:pls 1.5s ease-in-out infinite;}
+@keyframes pls{0%,100%{opacity:1}50%{opacity:.2}}
+.live-sub{font-size:10px;opacity:.7;}
+
+/* TABLET BODY */
+.t-body{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none;}
+.t-body::-webkit-scrollbar{display:none;}
+
+/* SECTIONS */
+.tsec{
+  background:#fff;border-radius:13px;border:1px solid rgba(0,0,0,.06);padding:12px;
+  opacity:0;transform:translateY(12px);
+  transition:opacity .45s ease,transform .45s ease;
+}
+.tsec.on{opacity:1;transform:none;}
+.sh{display:flex;align-items:center;gap:6px;margin-bottom:9px;}
+.sh-ic{font-size:13px;}
+.sh-lbl{font-size:11px;font-weight:600;color:var(--t500);letter-spacing:.5px;flex:1;}
+.sh-tag{font-size:10px;color:var(--t300);}
+
+/* STT */
+.stt-txt{font-size:14px;line-height:1.85;color:var(--t700);min-height:50px;}
+.hl{font-weight:700;padding:1px 4px;border-radius:4px;}
+.hl-r{color:#b71c1c;background:#FFEBEE;}
+.hl-o{color:#bf360c;background:#FFF3E0;}
+.hl-b{color:var(--b700);background:var(--b100);}
+.cursor{
+  display:inline-block;width:2px;height:14px;background:var(--b700);
+  margin-left:1px;vertical-align:middle;animation:blink .7s step-end infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.wave{display:flex;align-items:center;gap:2px;margin-top:8px;height:20px;}
+.wb{width:3px;border-radius:2px;background:var(--b500);opacity:.55;animation:wa 1s ease-in-out infinite;}
+.wb:nth-child(1){height:6px;animation-delay:.0s}.wb:nth-child(2){height:14px;animation-delay:.1s}
+.wb:nth-child(3){height:19px;animation-delay:.2s}.wb:nth-child(4){height:10px;animation-delay:.3s}
+.wb:nth-child(5){height:17px;animation-delay:.4s}.wb:nth-child(6){height:20px;animation-delay:.5s}
+.wb:nth-child(7){height:13px;animation-delay:.6s}.wb:nth-child(8){height:8px;animation-delay:.7s}
+.wb:nth-child(9){height:18px;animation-delay:.8s}.wb:nth-child(10){height:12px;animation-delay:.9s}
+.wb:nth-child(11){height:16px;animation-delay:.15s}.wb:nth-child(12){height:7px;animation-delay:.25s}
+@keyframes wa{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.wave.stopped .wb{animation:none;height:3px;}
+
+/* KEYWORDS */
+.kw-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.kc{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:600;
+  opacity:0;transform:scale(.7);
+  transition:opacity .3s ease,transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.kc.on{opacity:1;transform:scale(1);}
+.kc-r{background:#FFEBEE;color:#b71c1c;border:1px solid #FFCDD2;}
+.kc-o{background:#FFF3E0;color:#bf360c;border:1px solid #FFE0B2;}
+.kc-y{background:#FFFDE7;color:#e65100;border:1px solid #FFF9C4;}
+.kc-p{background:#F3E5F5;color:var(--pur);border:1px solid #E1BEE7;}
+
+/* EXPLANATION */
+.exp-card{
+  background:linear-gradient(135deg,#E3F2FD,#EDE7F6);
+  border-radius:10px;padding:13px;display:flex;align-items:flex-start;gap:10px;
+}
+.exp-ic{font-size:22px;flex-shrink:0;}
+.exp-txt{font-size:14px;font-weight:500;line-height:1.7;color:var(--t900);}
+.exp-txt strong{color:var(--b700);}
+
+/* QUESTION */
+.q-txt{font-size:13px;font-weight:500;line-height:1.75;color:var(--t700);margin-bottom:10px;}
+.q-opts{display:flex;flex-direction:column;gap:7px;}
+.q-btn{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 12px;border-radius:10px;border:1.5px solid #E0E0E0;background:#fff;
+  font-size:12.5px;color:var(--t700);transition:all .3s ease;
+}
+.q-num{
+  width:21px;height:21px;border-radius:50%;background:var(--b100);color:var(--b700);
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .3s ease;
+}
+.q-btn.wrong{border-color:var(--red);background:#FFEBEE;animation:shk .5s ease;}
+.q-btn.wrong .q-num{background:var(--red);color:#fff;}
+.q-btn.correct{border-color:var(--grn);background:var(--ogrn);}
+.q-btn.correct .q-num{background:var(--grn);color:#fff;}
+.q-btn.dim{opacity:.32;}
+@keyframes shk{
+  0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}
+  40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}
+}
+.rebox{
+  background:#FFF8E1;border:1.5px solid #FFB300;border-radius:10px;
+  padding:10px 13px;margin-top:8px;
+  opacity:0;transform:translateY(-5px);transition:opacity .35s ease,transform .35s ease;
+}
+.rebox.on{opacity:1;transform:none;}
+.re-ttl{font-size:11px;font-weight:700;color:#e65100;margin-bottom:4px;}
+.re-txt{font-size:12px;color:var(--t700);line-height:1.6;}
+
+/* REPORT OVERLAY */
+#s-rpt{
+  position:absolute;top:48px;left:0;right:0;bottom:0;
+  background:#fff;z-index:10;padding:13px;overflow-y:auto;
+  transform:translateY(104%);
+  transition:transform .65s cubic-bezier(.4,0,.2,1);
+  scrollbar-width:none;
+}
+#s-rpt::-webkit-scrollbar{display:none;}
+#s-rpt.on{transform:translateY(0);}
+.rpt-hdr{display:flex;align-items:center;gap:9px;margin-bottom:13px;padding-bottom:10px;border-bottom:1px solid #EEEEEE;}
+.rpt-ttl{font-size:14px;font-weight:700;color:var(--b900);}
+.rpt-sub{font-size:10px;color:var(--t300);margin-top:2px;}
+.rpt-score{display:flex;align-items:center;gap:16px;margin-bottom:13px;}
+.score-ring{position:relative;width:88px;height:88px;flex-shrink:0;}
+.score-ring svg{transform:rotate(-90deg);}
+.score-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-n{font-size:30px;font-weight:900;color:var(--b900);line-height:1;}
+.score-m{font-size:10px;color:var(--t300);}
+.score-lbl{font-size:14px;font-weight:700;color:var(--t900);}
+.score-desc{font-size:11px;color:var(--t500);line-height:1.55;margin-top:4px;}
+.rpt-items{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.ri{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:8px;background:#F8FAFC;font-size:12px;
+  opacity:0;transform:translateX(-8px);transition:opacity .35s ease,transform .35s ease;
+}
+.ri.on{opacity:1;transform:none;}
+.ri-ck{
+  width:18px;height:18px;border-radius:50%;background:var(--grn);color:#fff;
+  font-size:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+}
+.ri-ck.w{background:var(--ora);}
+.ri-lbl{flex:1;color:var(--t700);font-weight:500;}
+.ri-st{font-size:10px;color:var(--t300);}
+.ri-ar{color:var(--t300);font-size:12px;}
+.ai-box{background:var(--b50);border-radius:10px;padding:11px 12px;display:flex;align-items:flex-start;gap:8px;}
+.ai-ic{font-size:17px;flex-shrink:0;}
+.ai-ttl{font-size:11px;font-weight:700;color:var(--b700);margin-bottom:3px;}
+.ai-txt{font-size:11px;color:var(--t500);line-height:1.5;}
+
+/* ── FINALE ── */
+#s-finale{
+  background:linear-gradient(135deg,var(--b950) 0%,var(--b900) 45%,var(--b700) 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#fff;gap:12px;
+}
+.fin-brand{font-size:12px;opacity:.45;letter-spacing:2px;}
+.fin-shield{font-size:52px;margin-bottom:2px;}
+.fin-title{font-size:58px;font-weight:900;letter-spacing:-2px;line-height:1.1;text-align:center;}
+.fin-title span{color:var(--b300);}
+.fin-tag{font-size:18px;font-weight:300;opacity:.88;text-align:center;line-height:1.65;margin-top:4px;}
+.fin-tag strong{color:#69FF7D;font-weight:700;}
+
+/* LOGO PILL */
+.logo-pill{
+  background:rgba(255,255,255,.95);border-radius:9px;
+  padding:7px 14px;display:inline-flex;align-items:center;justify-content:center;
+}
+.logo-pill img{height:34px;width:auto;display:block;}
+.logo-pill-sm{
+  background:rgba(255,255,255,.9);border-radius:6px;
+  padding:4px 10px;display:inline-flex;align-items:center;
+}
+.logo-pill-sm img{height:20px;width:auto;display:block;}
+
+/* CLICK HINT */
+#click-hint{
+  position:fixed;bottom:14px;right:18px;
+  font-size:10.5px;color:rgba(0,0,0,.28);letter-spacing:1px;
+  pointer-events:none;z-index:999;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ INTRO ══ -->
+<div class="scene active" id="s-intro">
+  <div class="i-badge">우리은행 AI 아이디어 경진대회</div>
+  <div class="logo-pill">
+    <img src="ba-1400-signature-y-en.png">
+  </div>
+  <div class="i-title">우리이해 <span>AI</span></div>
+  <div class="i-slogan">동의보다 먼저, 이해를 확인합니다</div>
+  <div class="i-features">
+    <span>STT</span><div class="i-sep"></div>
+    <span>RAG</span><div class="i-sep"></div>
+    <span>Rule Checker</span><div class="i-sep"></div>
+    <span>이해 확인 리포트</span>
+  </div>
+  <div class="i-hint">스페이스바 또는 클릭으로 시작</div>
+</div>
+
+<!-- ══ DEMO ══ -->
+<div class="scene" id="s-demo">
+
+  <!-- LEFT PANEL -->
+  <div class="lp">
+    <div class="lp-bank"><div class="logo-pill-sm"><img src="ba-1400-signature-y-en.png"></div></div>
+    <div class="lp-mid">
+      <div class="lp-num" id="lp-num">STEP 01 / 05</div>
+      <div class="lp-ttl" id="lp-ttl">상담 내용을<br><span class="acc">실시간 자막</span>으로</div>
+      <div class="lp-desc" id="lp-desc">상담원의 설명이 고객 화면에 실시간으로 텍스트로 표시됩니다. 핵심 위험 키워드는 자동으로 강조됩니다.</div>
+    </div>
+    <div class="lp-dots">
+      <div class="dp on" id="d0"></div>
+      <div class="dp" id="d1"></div>
+      <div class="dp" id="d2"></div>
+      <div class="dp" id="d3"></div>
+      <div class="dp" id="d4"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="rp">
+    <div class="tablet">
+
+      <!-- HEADER -->
+      <div class="t-hdr">
+        <div class="t-hdr-ttl">우리이해 AI</div>
+        <div class="t-hdr-r">
+          <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+          <div class="live-sub">실시간 상담 분석 중</div>
+        </div>
+      </div>
+
+      <!-- BODY -->
+      <div class="t-body" id="t-body">
+
+        <!-- STT -->
+        <div class="tsec on" id="sec-stt">
+          <div class="sh">
+            <span class="sh-ic">💬</span>
+            <span class="sh-lbl">실시간 자막</span>
+            <span class="sh-tag" id="stt-timer">00:00</span>
+          </div>
+          <div class="stt-txt" id="stt-txt"><span class="cursor" id="cursor"></span></div>
+          <div class="wave" id="wave">
+            <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+            <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+            <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+            <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+          </div>
+        </div>
+
+        <!-- KEYWORDS -->
+        <div class="tsec" id="sec-kw">
+          <div class="sh">
+            <span class="sh-ic">🛡️</span>
+            <span class="sh-lbl">핵심 위험 키워드</span>
+          </div>
+          <div class="kw-chips">
+            <div class="kc kc-r" id="kw0"><span>⚠️</span> 원금손실 가능성</div>
+            <div class="kc kc-o" id="kw1"><span>🔴</span> 중도환매 수수료</div>
+            <div class="kc kc-y" id="kw2"><span>⚠️</span> 예금자보호 대상 아님</div>
+            <div class="kc kc-p" id="kw3"><span>📊</span> 투자위험 등급 3등급</div>
+            <div class="kc kc-o" id="kw4"><span>📉</span> 지수 연계 위험</div>
+          </div>
+        </div>
+
+        <!-- CARD -->
+        <div class="tsec" id="sec-card">
+          <div class="sh">
+            <span class="sh-ic">💡</span>
+            <span class="sh-lbl">쉬운 설명 카드</span>
+          </div>
+          <div class="exp-card">
+            <div class="exp-ic">💡</div>
+            <div class="exp-txt">
+              코스피200 지수가 떨어지면<br>
+              <strong>넣은 돈보다 적게 받을 수 있습니다.</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUESTION -->
+        <div class="tsec" id="sec-q">
+          <div class="sh">
+            <span class="sh-ic">❓</span>
+            <span class="sh-lbl">이해도 확인</span>
+          </div>
+          <div class="q-txt">
+            100만 원을 투자했을 때, 코스피200 지수가<br>크게 하락하면 원금보다 적게 받을 수 있을까요?
+          </div>
+          <div class="q-opts">
+            <div class="q-btn" id="a1"><div class="q-num">①</div>네, 원금 손실이 날 수 있어요</div>
+            <div class="q-btn" id="a2"><div class="q-num">②</div>아니요, 원금은 보장돼요</div>
+            <div class="q-btn" id="a3"><div class="q-num">③</div>잘 모르겠어요</div>
+          </div>
+          <div class="rebox" id="rebox">
+            <div class="re-ttl">🔄 다시 설명합니다</div>
+            <div class="re-txt">이 상품은 예금이 아니어서 원금이 보장되지 않습니다. 코스피200 지수가 하락하면 투자원금보다 적게 돌려받을 수 있습니다.</div>
+          </div>
+        </div>
+
+      </div><!-- /t-body -->
+
+      <!-- REPORT OVERLAY -->
+      <div id="s-rpt">
+        <div class="rpt-hdr">
+          <span style="font-size:20px">📋</span>
+          <div>
+            <div class="rpt-ttl">고객 이해 확인 리포트</div>
+            <div class="rpt-sub">AI 생성 · 2026.05.25 오후 2:34 · 주가연계펀드(ELF)</div>
+          </div>
+        </div>
+
+        <div class="rpt-score">
+          <div class="score-ring">
+            <svg width="88" height="88" viewBox="0 0 88 88">
+              <circle cx="44" cy="44" r="36" fill="none" stroke="#E3F2FD" stroke-width="8"/>
+              <circle cx="44" cy="44" r="36" fill="none" stroke="#1565C0" stroke-width="8"
+                stroke-dasharray="226.19" stroke-dashoffset="226.19"
+                stroke-linecap="round" id="score-arc"/>
+            </svg>
+            <div class="score-over">
+              <div class="score-n" id="score-n">0</div>
+              <div class="score-m">/100</div>
+            </div>
+          </div>
+          <div>
+            <div class="score-lbl">이해도 평가: 😊 양호</div>
+            <div class="score-desc">핵심 내용을 잘 이해하셨습니다.<br>추가 확인이 필요한 항목을 안내드릴게요.</div>
+          </div>
+        </div>
+
+        <div class="rpt-items">
+          <div class="ri" id="ri0"><div class="ri-ck">✓</div><div class="ri-lbl">원금손실 가능성 이해</div><div class="ri-st">완료</div><div class="ri-ar">›</div></div>
+          <div class="ri" id="ri1"><div class="ri-ck">✓</div><div class="ri-lbl">중도환매 수수료 이해</div><div class="ri-st">완료</div><div class="ri-ar">›</div></div>
+          <div class="ri" id="ri2"><div class="ri-ck">✓</div><div class="ri-lbl">비용 및 조건 이해</div><div class="ri-st">완료</div><div class="ri-ar">›</div></div>
+          <div class="ri" id="ri3"><div class="ri-ck w">!</div><div class="ri-lbl">추가 확인 권장 항목</div><div class="ri-st" style="color:#FB8C00">1건</div><div class="ri-ar">›</div></div>
+        </div>
+
+        <div class="ai-box">
+          <div class="ai-ic">🤖</div>
+          <div>
+            <div class="ai-ttl">AI 코멘트</div>
+            <div class="ai-txt">설명은 규정 및 내부기준을 준수하고 있습니다. 상세 리포트 보기 ›</div>
+          </div>
+        </div>
+      </div><!-- /s-rpt -->
+
+    </div><!-- /tablet -->
+  </div><!-- /rp -->
+</div><!-- /s-demo -->
+
+<!-- ══ FINALE ══ -->
+<div class="scene" id="s-finale">
+  <div class="fin-brand">WOORI BANK AI IDEA COMPETITION</div>
+  <div class="logo-pill" style="margin-bottom:8px;">
+    <img src="ba-1400-signature-y-en.png">
+  </div>
+  <div class="fin-title">우리이해 <span>AI</span></div>
+  <div class="fin-tag">고객의 이해를 남기고,<br><strong>은행의 신뢰</strong>를 지킵니다</div>
+</div>
+
+<!--
+  ════════════════════════════════════════════
+  🎙 나레이션 스크립트 (narration.mp3 녹음용)
+  총 길이: 약 43초 — 타임스탬프에 맞춰 녹음하세요
+  ════════════════════════════════════════════
+  [00s] 안녕하세요. 우리이해 AI를 소개합니다.
+  [01s] 동의보다 먼저, 이해를 확인합니다.
+
+  [03.5s] 상담원이 주가연계펀드를 설명하면,
+  [04.5s] AI가 상담 내용을 실시간으로 자막으로 변환합니다.
+  [07s]   지수 하락 시 원금손실, 수수료 부과,
+          예금자보호 대상이 아니라는 핵심 내용이
+          고객 화면에 즉시 표시됩니다.
+
+  [10.5s] AI는 5가지 핵심 위험 키워드를
+          자동으로 추출하고 강조합니다.
+
+  [14.5s] 복잡한 금융 용어는
+          쉬운 설명 카드로 변환해 보여줍니다.
+
+  [18s]   설명이 끝나면, 고객이 실제로 이해했는지
+          AI가 직접 질문으로 확인합니다.
+  [19.8s] 고객이 오답을 선택하면,
+  [21.4s] AI가 즉시 재설명을 제공합니다.
+  [24.6s] 고객이 정답을 선택하면 이해 완료로 기록됩니다.
+
+  [28.5s] 모든 과정은 이해 확인 리포트로 자동 생성됩니다.
+  [31s]   이해도 85점, 항목별 이해 여부가
+          고객과 은행 모두에게 투명하게 남습니다.
+
+  [39s]   우리이해 AI.
+  [40s]   고객의 이해를 남기고, 은행의 신뢰를 지킵니다.
+  ════════════════════════════════════════════
+
+  🎵 배경음 (bgm.mp3)
+  추천 무료 소스:
+  - Pixabay Music: pixabay.com/music (검색: "corporate ambient" 또는 "calm piano")
+  - YouTube 오디오 라이브러리: studio.youtube.com/channel/UC.../music
+  파일명 bgm.mp3로 저장해 같은 폴더에 넣어주세요.
+  ════════════════════════════════════════════
+-->
+<!-- BGM: 같은 폴더에 bgm.mp3 파일을 넣어주세요 -->
+<audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
+<!-- 나레이션: 같은 폴더에 narration.mp3 파일을 넣어주세요 -->
+<audio id="narration" src="narration.mp3" preload="auto"></audio>
+
+<div id="click-hint" style="display:none"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ── STEP META ──
+const META = [
+  null,
+  { num:'STEP 01 / 05', ttl:'상담 내용을<br><span class="acc">실시간 자막</span>으로',
+    desc:'상담원의 설명이 고객 화면에 실시간으로 텍스트로 표시됩니다. 핵심 위험 키워드는 자동으로 강조됩니다.', dot:0 },
+  { num:'STEP 02 / 05', ttl:'핵심 위험<br><span class="acc">자동 추출</span>',
+    desc:'AI가 원금손실, 수수료, 예금자보호 등 5개 핵심 위험 키워드를 자동으로 식별해 태그로 표시합니다.', dot:1 },
+  { num:'STEP 03 / 05', ttl:'어려운 설명을<br><span class="acc">쉬운 카드</span>로',
+    desc:'복잡한 금융 용어를 누구나 이해하기 쉬운 말로 바꿔 시각 카드로 제공합니다.', dot:2 },
+  { num:'STEP 04 / 05', ttl:'이해도<br><span class="acc">직접 확인</span>',
+    desc:'고객이 핵심 위험을 실제로 이해했는지 질문합니다. 오해가 있으면 즉시 재설명합니다.', dot:3 },
+  { num:'STEP 05 / 05', ttl:'이해 결과를<br><span class="acc">리포트</span>로',
+    desc:'고객의 이해 상태를 점수와 항목별로 기록해 고객과 은행 모두에게 투명하게 남깁니다.', dot:4 },
+  null,
+];
+
+function setMeta(i) {
+  const m = META[i]; if (!m) return;
+  $('lp-num').textContent = m.num;
+  $('lp-ttl').innerHTML = m.ttl;
+  $('lp-desc').textContent = m.desc;
+  for (let j = 0; j < 5; j++) $('d'+j).classList.toggle('on', j === m.dot);
+}
+
+// ── STT TYPING ──
+const STT = [
+  { t:'고객님, 이 주가연계펀드는 코스피200 지수와 연계되어 있어 ', c:'' },
+  { t:'지수 하락 시', c:'hl hl-o' },
+  { t:' ', c:'' },
+  { t:'원금손실', c:'hl hl-r' },
+  { t:'이 발생할 수 있습니다. 중도환매 시 ', c:'' },
+  { t:'수수료', c:'hl hl-o' },
+  { t:'가 부과되며, ', c:'' },
+  { t:'예금자보호 대상이 아닙니다', c:'hl hl-b' },
+  { t:'.', c:'' },
+];
+
+let timerSec = 0, timerH, sttDone = false;
+
+function startSTT() {
+  timerH = setInterval(() => {
+    timerSec++;
+    const m = String(Math.floor(timerSec/60)).padStart(2,'0');
+    const s = String(timerSec%60).padStart(2,'0');
+    $('stt-timer').textContent = `${m}:${s}`;
+  }, 1000);
+
+  const txt = $('stt-txt'), cur = $('cursor');
+  let pi = 0, ci = 0, sp = null;
+
+  function tick() {
+    if (sttDone || pi >= STT.length) { if (!sttDone) { cur && cur.remove(); sttDone = true; } return; }
+    const part = STT[pi];
+    if (ci === 0) {
+      sp = part.c ? document.createElement('span') : null;
+      if (sp) { sp.className = part.c; txt.insertBefore(sp, cur); }
+    }
+    const ch = part.t[ci];
+    if (sp) sp.textContent += ch; else txt.insertBefore(document.createTextNode(ch), cur);
+    ci++;
+    if (ci >= part.t.length) { pi++; ci = 0; }
+    const d = (ch === ',' || ch === '.') ? 200 : ch === ' ' ? 55 : 62;
+    setTimeout(tick, d);
+  }
+  tick();
+}
+
+// ── AUTO TIMELINE (ms from page load) ──
+// 0s     intro
+// 3.5s   demo scene + STT typing starts
+// 10.5s  keywords appear (STT finishes ~9.5s)
+// 14.5s  explanation card
+// 18s    question appears → auto wrong→reexplain→correct
+// 28.5s  report
+// 39s    finale
+
+function step1() { // demo + STT
+  $('s-intro').classList.remove('active');
+  $('s-demo').classList.add('active');
+  setMeta(1);
+  setTimeout(startSTT, 450);
+}
+
+function step2() { // keywords
+  setMeta(2);
+  sttDone = true;
+  $('wave').classList.add('stopped');
+  $('sec-kw').classList.add('on');
+  ['kw0','kw1','kw2','kw3','kw4'].forEach((id, i) =>
+    setTimeout(() => $(id).classList.add('on'), i * 270)
+  );
+}
+
+function step3() { // explanation card
+  setMeta(3);
+  $('sec-card').classList.add('on');
+  setTimeout(() => { $('t-body').scrollTop = $('t-body').scrollHeight; }, 350);
+}
+
+function step4() { // question + auto answer sequence
+  setMeta(4);
+  $('sec-q').classList.add('on');
+  setTimeout(() => { $('t-body').scrollTop = $('t-body').scrollHeight; }, 350);
+  setTimeout(() => {
+    $('a2').classList.add('wrong');
+    $('a1').classList.add('dim');
+    $('a3').classList.add('dim');
+  }, 1800);
+  setTimeout(() => { $('rebox').classList.add('on'); }, 3400);
+  setTimeout(() => {
+    $('a2').classList.remove('wrong');
+    $('a1').classList.remove('dim');
+    $('a3').classList.remove('dim');
+  }, 5400);
+  setTimeout(() => {
+    $('a1').classList.add('correct');
+    $('a2').classList.add('dim');
+    $('a3').classList.add('dim');
+  }, 6600);
+}
+
+function step5() { // report
+  setMeta(5);
+  $('s-rpt').classList.add('on');
+  let score = 0;
+  const arc = $('score-arc'), num = $('score-n');
+  const circ = 226.19, target = 85;
+  const iv = setInterval(() => {
+    score = Math.min(score + 2, target);
+    num.textContent = score;
+    arc.style.strokeDashoffset = circ - (circ * score / 100);
+    if (score >= target) clearInterval(iv);
+  }, 28);
+  ['ri0','ri1','ri2','ri3'].forEach((id, i) =>
+    setTimeout(() => $(id).classList.add('on'), 900 + i * 280)
+  );
+}
+
+function step6() { // finale
+  $('s-demo').classList.remove('active');
+  $('s-finale').classList.add('active');
+}
+
+// ── START (클릭 or 스페이스 → 오디오 autoplay 허용 + 타임라인 시작) ──
+let started = false;
+
+function startDemo() {
+  if (started) return;
+  started = true;
+
+  // 인트로 힌트 숨기기
+  const hint = document.querySelector('.i-hint');
+  if (hint) hint.style.opacity = '0';
+
+  // BGM
+  const bgm = $('bgm');
+  bgm.volume = 0.18;
+  bgm.play().catch(() => {});
+
+  // 나레이션
+  $('narration').play().catch(() => {});
+
+  // 타임라인
+  setTimeout(step1, 3500);
+  setTimeout(step2, 10500);
+  setTimeout(step3, 14500);
+  setTimeout(step4, 18000);
+  setTimeout(step5, 28500);
+  setTimeout(step6, 39000);
+}
+
+document.addEventListener('click', startDemo);
+document.addEventListener('keydown', e => {
+  if (e.key === ' ') { e.preventDefault(); startDemo(); }
+  if (e.key === 'r' || e.key === 'R') location.reload();
+});
+</script>
+</body>
+</html>
